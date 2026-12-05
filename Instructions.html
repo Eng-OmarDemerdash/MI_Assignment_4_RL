@@ -1,0 +1,294 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CMPS402 Reinforcement Learning</title><style>
+    :root{font:16px/1.65 'Segoe UI',Arial,sans-serif;color:#243947;background:#f4f6f7}
+    *{box-sizing:border-box}body{margin:0}header{background:#203f4c;color:#fff;padding:16px 28px;display:flex;justify-content:space-between;gap:12px}header a{color:#fff}header span{font-size:14px}
+    .layout{display:grid;grid-template-columns:245px minmax(0,900px);max-width:1230px;margin:auto;gap:28px;padding:28px 20px}nav{position:sticky;top:20px;align-self:start;font-size:13px}nav strong{display:block;margin-bottom:8px}nav a{display:block;padding:6px 10px;border-left:2px solid #d5e0e4;text-decoration:none;color:#365864}nav a:hover{background:#e3edef;border-color:#397b80}
+    main{background:#fff;border:1px solid #d9e2e5;border-radius:10px;padding:34px 42px;min-width:0}h1{font-size:32px;line-height:1.2;color:#203f4c;margin:0 0 12px}h2{font-size:23px;line-height:1.35;margin:40px 0 14px;color:#205d66;border-top:1px solid #dce6e8;padding-top:24px;scroll-margin-top:20px}h2:first-of-type{margin-top:10px;border:0;padding-top:0}h3{font-size:17px;margin:26px 0 8px;color:#274c5d}p{margin:10px 0 14px}li{margin:7px 0}a{color:#176776}a:focus-visible{outline:3px solid #d8a63c;outline-offset:3px}code{font:13px/1.5 Consolas,monospace;background:#eef2f4;border-radius:3px;padding:1px 4px;overflow-wrap:anywhere}pre{background:#edf3f4;border:1px solid #d8e3e7;border-radius:6px;padding:13px 16px;overflow:auto}pre code{background:none;padding:0;white-space:pre;overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:14px;margin:18px 0 24px;table-layout:fixed}th,td{text-align:left;vertical-align:top;padding:10px 12px;border:1px solid #dbe3e7;overflow-wrap:anywhere}th{background:#e6eff1;color:#264c59}tr:nth-child(even) td{background:#fafcfc}footer{text-align:center;color:#627c86;font-size:12px;margin:28px}
+    @media(max-width:900px){.layout{display:block;padding:14px}nav{position:static;margin-bottom:20px;columns:2}nav strong{column-span:all}main{padding:24px}header{padding:14px;font-size:14px}h1{font-size:27px}}
+    @media(max-width:520px){nav{columns:1}main{padding:18px}table{font-size:12px}th,td{padding:7px}header{display:block}header span{display:block;margin-top:3px}}
+    @media print{body{background:#fff}header,nav,footer{display:none}.layout{display:block;padding:0}main{padding:0;border:0}h2,h3{break-after:avoid}pre,tr{break-inside:avoid}a{color:inherit}}
+    </style></head><body><header><strong>CMPS402 · Fall 2026</strong><span>Assignment 4</span></header><div class="layout"><nav aria-label="Contents"><strong>In this guide</strong><a href="#1-get-started">1. Get started</a><a href="#2-solve-the-maze-model">2. Solve the maze model</a><a href="#3-shape-the-reward-and-policy">3. Shape the reward and policy</a><a href="#4-build-the-gymnasium-environment">4. Build the Gymnasium environment</a><a href="#5-train">5. Train</a><a href="#6-compare">6. Compare</a><a href="#7-assessment-and-submission">7. Assessment and submission</a><a href="#8-optional-bonus-lunarlander-dqn">8. Optional bonus: LunarLander DQN</a></nav><main><h1 id="cmps402-assignment-4-reinforcement-learning">CMPS402 Assignment 4: Reinforcement Learning</h1>
+<p>Plan and train a delivery robot. First use a supplied maze model to calculate a policy. Then change the rewards and dynamics, build the Gymnasium environment, and compare SARSA and Q-learning.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Work</td>
+<td>Individually or in pairs</td>
+</tr>
+<tr>
+<td>Marks</td>
+<td>7 per student, plus up to 1.5 optional bonus marks</td>
+</tr>
+<tr>
+<td>Submission</td>
+<td>One ZIP with source files and W&amp;B results per individual or pair</td>
+</tr>
+<tr>
+<td>Deadline</td>
+<td><strong>Saturday 12 December 2026 at 11:59 PM</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Plagiarism and cheating are prohibited.</strong> You may use AI tools while developing your submission, including the bonus. Each student is responsible for the submitted work and must explain and apply it independently in discussion.</p>
+<h2 id="1-get-started">1. Get started</h2>
+<p>Extract the student ZIP and open a terminal in the folder containing <strong>app.py</strong> and <strong>pyproject.toml</strong>. If you need uv, see the <a href="https://docs.astral.sh/uv/getting-started/installation/">uv installation guide</a>. On Windows with WinGet, run <code>winget install --id=astral-sh.uv -e</code>, then reopen the terminal.</p>
+<pre><code class="language-text">uv sync --locked
+uv run --locked app.py
+</code></pre>
+<p>The core lab uses <strong>Python 3.14</strong> and runs on CPU. Use Up/Down and Enter in the app, or add <code>--plain-menu</code> for numbered input. Open <strong>Guide &gt; Interactive walkthrough</strong> for worked routes and the shaping sandbox. <strong>Experiments</strong> generates reports from your code. Hover over a starter function or use your editor's signature help to read its parameter descriptions.</p>
+<table>
+<thead>
+<tr>
+<th>What you want to do</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open the walkthrough</td>
+<td><code>uv run --locked app.py walkthrough</code></td>
+</tr>
+<tr>
+<td>Run all public checks</td>
+<td><code>uv run --locked app.py check</code></td>
+</tr>
+<tr>
+<td>Check one scenario</td>
+<td><code>uv run --locked app.py check --case shape-near-safe</code></td>
+</tr>
+<tr>
+<td>Compute your planning and shaping report</td>
+<td><code>uv run --locked app.py plan</code></td>
+</tr>
+<tr>
+<td>Try a short run without W&amp;B</td>
+<td><code>uv run --locked app.py compare --quick --local-report</code></td>
+</tr>
+<tr>
+<td>Run the full comparison</td>
+<td><code>uv run --locked app.py compare</code></td>
+</tr>
+<tr>
+<td>Run without the live heatmap</td>
+<td><code>uv run --locked app.py compare --no-watch</code></td>
+</tr>
+<tr>
+<td>Open the latest comparison report</td>
+<td><code>uv run --locked app.py report</code></td>
+</tr>
+<tr>
+<td>Build the submission ZIP</td>
+<td><code>uv run --locked app.py submit</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>NOT IMPLEMENTED</strong> means a function still needs code. <strong>WRONG ANSWER</strong> shows an expected behavior that did not match. <strong>RUNTIME ERROR</strong> shows a Python exception. <strong>TIME LIMIT</strong> means the check did not finish. You can re-run all checks, re-run failures, or choose one.</p>
+<h2 id="2-solve-the-maze-model">2. Solve the maze model</h2>
+<p>Implement the value-iteration functions covered in lecture in <strong>submission/planning.py</strong>. The supplied <code>FiniteModel</code> exposes state and action IDs and the possible outcomes of each action. Hover over <code>model.transitions</code> in your editor for the four fields in each outcome.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Required result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>action_values</code></td>
+<td>One expected return per action, in action order. A terminal input state has zero action values.</td>
+</tr>
+<tr>
+<td><code>value_iteration_sweep</code></td>
+<td>The values and greedy policy after one synchronous sweep, plus the largest absolute change. Leave the input values intact.</td>
+</tr>
+<tr>
+<td><code>value_iteration</code></td>
+<td>Values, policy, and completed sweep count. The initial values are zero and the initial policy has no actions. Stop on convergence or at the iteration cap.</td>
+</tr>
+</tbody>
+</table>
+<p>Use the lowest action ID on a policy tie. Terminal cells and walls have value 0 and policy <code>None</code>. A sweep meets the tolerance when its largest change is at most <code>tolerance</code>. A cap of zero returns the initial result.</p>
+<p>Run <strong>Experiments &gt; Planning and shaping</strong> to inspect your policy at 2% and 30% slip. Compare the action at S across the two settings.</p>
+<h2 id="3-shape-the-reward-and-policy">3. Shape the reward and policy</h2>
+<p>In <strong>submission/shaping.py</strong>, choose settings that produce the six requested routes. Each function returns a dictionary with three numeric settings. Use <code>slip</code> from 0 to 1, <code>gamma</code> from 0 to 0.99, and <code>step_reward</code> from -10 to 10. The step reward applies to moves that end in nonterminal cells. The destinations keep their fixed rewards.</p>
+<pre><code class="language-text">          0 1 2 3 4
+Row 0     . . . . .
+Row 1     . # . . .
+Row 2     . # g # G
+Row 3     S . . . .
+Row 4     X X X X X
+</code></pre>
+<p><strong>g</strong> is the near goal (+1), <strong>G</strong> is the far goal (+10), and <strong>X</strong> is a terminal cliff (-10). The cliff route passes through row 3, column 1 without visiting row 0. The upper route visits row 0 and avoids row 3, column 1.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Intended route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>near_risky()</code></td>
+<td>Reach g by the cliff route.</td>
+</tr>
+<tr>
+<td><code>near_safe()</code></td>
+<td>Reach g by the upper route.</td>
+</tr>
+<tr>
+<td><code>far_risky()</code></td>
+<td>Reach G by the cliff route.</td>
+</tr>
+<tr>
+<td><code>far_safe()</code></td>
+<td>Reach G by the upper route.</td>
+</tr>
+<tr>
+<td><code>avoid_all_exits()</code></td>
+<td>Revisit a state before reaching any terminal cell.</td>
+</tr>
+<tr>
+<td><code>rush_to_exit()</code></td>
+<td>Enter the cliff directly from S.</td>
+</tr>
+</tbody>
+</table>
+<p>Use <strong>Shaping sandbox</strong> in the walkthrough to try settings. <strong>Experiments &gt; Planning and shaping</strong> shows the results of the settings you submitted to your program. Routes follow intended actions and end at a terminal cell or the first repeated state. For discussion, pick two settings and explain what changed.</p>
+<h2 id="4-build-the-gymnasium-environment">4. Build the Gymnasium environment</h2>
+<p>Edit <strong>submission/environment.py</strong>. This uses the <strong>delivery</strong> maze from Part 2. Its cells, rewards, and action order are in <strong>rl_lab/contracts.py</strong>.</p>
+<pre><code class="language-text">          0 1 2 3 4 5 6
+Row 0     . . # . . . .
+Row 1     . . . . . . .
+Row 2     S . . . . . G
+Row 3     . X X X X . .
+Row 4     . . . . . . .
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What to implement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spaces</td>
+<td>Use <code>Discrete(35)</code> for observations and <code>Discrete(4)</code> for actions. State ID is <code>row * 7 + column</code>. Action order is 0 Up, 1 Right, 2 Down, 3 Left.</td>
+</tr>
+<tr>
+<td>Reset</td>
+<td>Follow Gymnasium's seeded-reset contract and return <code>(14, {})</code>. Repeating a seed must reproduce transitions.</td>
+</tr>
+<tr>
+<td>Movement</td>
+<td>Slip equally often in either perpendicular direction, with total probability <code>slip</code>. Walls and boundaries block movement.</td>
+</tr>
+<tr>
+<td>Ending and reward</td>
+<td>Entering G terminates with +20. Entering X terminates with -25. Every other step costs -1, including a blocked move.</td>
+</tr>
+<tr>
+<td>Return and info</td>
+<td>Return <code>(state, reward, terminated, truncated, info)</code>. The base environment returns <code>False</code> for truncation. Record the executed direction in <code>info[&quot;actual_action&quot;]</code> even if blocked. Use <code>&quot;goal&quot;</code>, <code>&quot;hazard&quot;</code>, or <code>None</code> for <code>info[&quot;outcome&quot;]</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-train">5. Train</h2>
+<p>Implement epsilon-greedy action selection and the Q-learning and SARSA updates from the Chapter 21 lecture slides in <strong>submission/agents.py</strong>. Use the supplied RNG for uniform exploration and greedy ties.</p>
+<p>In <strong>submission/training.py</strong>, connect both agents to Gymnasium. A training run updates the shared Q-table in place. A greedy evaluation keeps it frozen. SARSA's next action must match the action used for its update. End the episode on either Gymnasium flag. Bootstrap at a time limit alone and treat true termination as terminal, including when both flags are set. <a href="https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/">Gymnasium time limits</a></p>
+<p>Return <code>Episode(total_reward, steps, outcome)</code> with outcome <code>&quot;goal&quot;</code>, <code>&quot;hazard&quot;</code>, or <code>&quot;limit&quot;</code>. Log one row per training episode with <code>episode</code> (one-based), <code>episode_return</code> (undiscounted), and <code>goal_reached</code> (1 for a delivery, otherwise 0).</p>
+<h2 id="6-compare">6. Compare</h2>
+<p>The public <code>comparison-workflow</code> check trains both agents briefly, evaluates them, and builds a local report. After the checks pass, run <strong>Experiments &gt; Run comparison</strong>. Both agents train for <strong>1,000 episodes per seed</strong> on seeds 17, 41 and 73 with 2% slip, α = 0.08, γ = 0.95, and ε = 0.20. Each frozen policy is evaluated on the same 40 seeds. The app saves W&amp;B files and a single HTML report with routes, planning sweeps, shaping results, learned policies, curves, and evaluation metrics.</p>
+<p>The terminal heatmap updates as each agent trains. Red indicates negative values, cream is near zero, and green indicates positive values. In the report, open <strong>Training results &gt; Watch training attempts</strong>. Pick an agent and drag <strong>Training episode</strong> to see its route at that checkpoint. Press <strong>Play</strong> to watch from the start, or drag <strong>Replay step</strong> to inspect a move. Both agents replay from the same starting seed. The evaluation summary uses all 40 evaluation seeds.</p>
+<p>The comparison saves six local <code>.wandb</code> files without a W&amp;B account. If W&amp;B cannot start, use <code>compare --local-report</code> to troubleshoot. Run the full comparison with offline logging to generate the files for submission.</p>
+<h2 id="7-assessment-and-submission">7. Assessment and submission</h2>
+<table>
+<thead>
+<tr>
+<th>Assessment</th>
+<th style="text-align:right">Marks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shared code. 0.5 each for planning, shaping, environment, agent updates, and the episode loop.</td>
+<td style="text-align:right">2.5</td>
+</tr>
+<tr>
+<td>Shared experiment tracking and comparison</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Individual explanation of implementation and results</td>
+<td style="text-align:right">1.5</td>
+</tr>
+<tr>
+<td>Individual application to a new case</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align:right"><strong>7</strong></td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Keep your main Python files in <strong>submission/</strong>. In the app, choose <strong>Submit &gt; Enter member details</strong>, then choose one or two students.</li>
+<li>Re-run the public checks and complete a full W&amp;B comparison. Choose <strong>Submit &gt; Build ZIP with W&amp;B results</strong>. The app includes the latest complete full report and its six <code>.wandb</code> files.</li>
+<li>Check the ZIP in <strong>output/submissions/</strong>. It contains <strong>submission/</strong> and <strong>results/</strong>, plus <strong>bonus_submission/</strong> if you attempted the bonus. Upload one ZIP to Google Classroom.</li>
+</ol>
+<h2 id="8-optional-bonus-lunarlander-dqn">8. Optional bonus: LunarLander DQN</h2>
+<p>Build a DQN for Gymnasium's discrete <strong>LunarLander-v3</strong>. Use <strong>PyTorch</strong> for the action-value network and training, <strong>Gymnasium</strong> for interaction and recordings, and <strong>Weights &amp; Biases</strong> for tracking. Include experience replay and a target network. You may use AI assistance and work locally, on Kaggle, or in another notebook runtime.</p>
+<p>For local setup, use a separate Python 3.12 or 3.13 environment with <code>gymnasium[box2d]</code>, <code>torch</code>, <code>wandb</code>, <code>matplotlib</code>, and <code>moviepy</code>. Add Jupyter for a notebook. <a href="https://gymnasium.farama.org/environments/box2d/lunar_lander/">LunarLander</a> · <a href="https://pytorch.org/get-started/locally/">PyTorch setup</a> · <a href="https://gymnasium.farama.org/introduction/record_agent/">Gymnasium recording</a></p>
+<h3 id="starting-configuration-and-tuning">Starting configuration and tuning</h3>
+<ul>
+<li>Two 128-unit ReLU hidden layers, Adam at <code>5e-4</code>, Huber loss, and discount <code>0.99</code>.</li>
+<li>Replay capacity <code>50,000</code> and batches of <code>64</code>. Update every four environment steps once replay holds at least <code>128</code> transitions. Soft-update the target network with <code>tau = 0.02</code> after each optimizer update.</li>
+<li>Start epsilon at <code>1.0</code> and decay it exponentially toward <code>0.05</code> with a <code>12,000</code>-step decay constant.</li>
+<li>Train for <code>60,000</code> environment steps with a <code>450</code>-step cap per episode.</li>
+</ul>
+<p>One completed run is enough for full credit. For an optional tuning experiment, try a <code>24,000</code>-step epsilon decay constant. Keep the training seed, step budget, and other settings fixed. Compare the two policies on the same validation seeds and reserve separate held-out seeds for the final evaluation.</p>
+<p>Evaluate the final greedy policy and a uniform-random policy on the same 10 or more held-out seeds with identical environment settings. Record the seeds and both mean returns in W&amp;B. Use <code>wandb.init(mode=&quot;offline&quot;)</code> to save the run locally.</p>
+<h3 id="submit-your-run">Submit your run</h3>
+<p>Put these files in <strong>bonus_submission/</strong> before building your ZIP. The main results and bonus files together can total up to 100 MiB.</p>
+<table>
+<thead>
+<tr>
+<th>Deliverable</th>
+<th>What to include</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python source or notebook</td>
+<td>Your training and evaluation code, including how you recorded the attempts.</td>
+</tr>
+<tr>
+<td>W&amp;B run file</td>
+<td>At least one local <code>.wandb</code> file with episode returns, epsilon, and the run configuration.</td>
+</tr>
+<tr>
+<td><code>training-return.png</code></td>
+<td>Plot the tracked episode returns and mark the early and late checkpoints. Label the window if you smooth the curve.</td>
+</tr>
+<tr>
+<td><code>early.mp4</code> and <code>late.mp4</code></td>
+<td>Two greedy attempts using different checkpoints on the same held-out seed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="individual-discussion-1-5-marks">Individual discussion: 1.5 marks</h3>
+<p>Bring your graph, clips, and both evaluation means. Completing training and evaluation and producing the submitted results earns <strong>0.5 mark</strong>. Each discussion topic is worth <strong>0.25 mark</strong>.</p>
+<ol>
+<li>Work through a DQN target for a new transition and explain what changes if it terminates.</li>
+<li>Explain what goes into experience replay and how the online and target networks are updated.</li>
+<li>Explain why you used matched held-out seeds and what the two clips and the full evaluation each show.</li>
+<li>Interpret a point in your graph or a moment in a clip. Propose one change and a test that would tell you if it helped.</li>
+</ol>
+<p>We assess your understanding and evaluation method at any achieved return or landing rate.</p>
+</main></div></body></html>
