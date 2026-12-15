@@ -2,12 +2,12 @@
 
 Plan and train a delivery robot. First use a supplied maze model to calculate a policy. Then change the rewards and dynamics, build the Gymnasium environment, and compare SARSA and Q-learning.
 
-| Item | Details |
-| --- | --- |
-| Work | Individually or in pairs |
-| Marks | 7 per student, plus up to 1.5 optional bonus marks |
+| Item       | Details                                                          |
+| ---------- | ---------------------------------------------------------------- |
+| Work       | Individually or in pairs                                         |
+| Marks      | 7 per student, plus up to 1.5 optional bonus marks               |
 | Submission | One ZIP with source files and W&B results per individual or pair |
-| Deadline | **Saturday 12 December 2026 at 11:59 PM** |
+| Deadline   | **Saturday 12 December 2026 at 11:59 PM**                  |
 
 **Plagiarism and cheating are prohibited.** You may use AI tools while developing your submission, including the bonus. Each student is responsible for the submitted work and must explain and apply it independently in discussion.
 
@@ -22,17 +22,17 @@ uv run --locked app.py
 
 The core lab uses **Python 3.14** and runs on CPU. Use Up/Down and Enter in the app, or add `--plain-menu` for numbered input. Open **Guide > Interactive walkthrough** for worked routes and the shaping sandbox. **Experiments** generates reports from your code. Hover over a starter function or use your editor's signature help to read its parameter descriptions.
 
-| What you want to do | Command |
-| --- | --- |
-| Open the walkthrough | `uv run --locked app.py walkthrough` |
-| Run all public checks | `uv run --locked app.py check` |
-| Check one scenario | `uv run --locked app.py check --case shape-near-safe` |
-| Compute your planning and shaping report | `uv run --locked app.py plan` |
-| Try a short run without W&B | `uv run --locked app.py compare --quick --local-report` |
-| Run the full comparison | `uv run --locked app.py compare` |
-| Run without the live heatmap | `uv run --locked app.py compare --no-watch` |
-| Open the latest comparison report | `uv run --locked app.py report` |
-| Build the submission ZIP | `uv run --locked app.py submit` |
+| What you want to do                      | Command                                                   |
+| ---------------------------------------- | --------------------------------------------------------- |
+| Open the walkthrough                     | `uv run --locked app.py walkthrough`                    |
+| Run all public checks                    | `uv run --locked app.py check`                          |
+| Check one scenario                       | `uv run --locked app.py check --case shape-near-safe`   |
+| Compute your planning and shaping report | `uv run --locked app.py plan`                           |
+| Try a short run without W&B              | `uv run --locked app.py compare --quick --local-report` |
+| Run the full comparison                  | `uv run --locked app.py compare`                        |
+| Run without the live heatmap             | `uv run --locked app.py compare --no-watch`             |
+| Open the latest comparison report        | `uv run --locked app.py report`                         |
+| Build the submission ZIP                 | `uv run --locked app.py submit`                         |
 
 **NOT IMPLEMENTED** means a function still needs code. **WRONG ANSWER** shows an expected behavior that did not match. **RUNTIME ERROR** shows a Python exception. **TIME LIMIT** means the check did not finish. You can re-run all checks, re-run failures, or choose one.
 
@@ -40,11 +40,11 @@ The core lab uses **Python 3.14** and runs on CPU. Use Up/Down and Enter in the 
 
 Implement the value-iteration functions covered in lecture in **submission/planning.py**. The supplied `FiniteModel` exposes state and action IDs and the possible outcomes of each action. Hover over `model.transitions` in your editor for the four fields in each outcome.
 
-| Function | Required result |
-| --- | --- |
-| `action_values` | One expected return per action, in action order. A terminal input state has zero action values. |
-| `value_iteration_sweep` | The values and greedy policy after one synchronous sweep, plus the largest absolute change. Leave the input values intact. |
-| `value_iteration` | Values, policy, and completed sweep count. The initial values are zero and the initial policy has no actions. Stop on convergence or at the iteration cap. |
+| Function                  | Required result                                                                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `action_values`         | One expected return per action, in action order. A terminal input state has zero action values.                                                            |
+| `value_iteration_sweep` | The values and greedy policy after one synchronous sweep, plus the largest absolute change. Leave the input values intact.                                 |
+| `value_iteration`       | Values, policy, and completed sweep count. The initial values are zero and the initial policy has no actions. Stop on convergence or at the iteration cap. |
 
 Use the lowest action ID on a policy tie. Terminal cells and walls have value 0 and policy `None`. A sweep meets the tolerance when its largest change is at most `tolerance`. A cap of zero returns the initial result.
 
@@ -65,14 +65,14 @@ Row 4     X X X X X
 
 **g** is the near goal (+1), **G** is the far goal (+10), and **X** is a terminal cliff (-10). The cliff route passes through row 3, column 1 without visiting row 0. The upper route visits row 0 and avoids row 3, column 1.
 
-| Function | Intended route |
-| --- | --- |
-| `near_risky()` | Reach g by the cliff route. |
-| `near_safe()` | Reach g by the upper route. |
-| `far_risky()` | Reach G by the cliff route. |
-| `far_safe()` | Reach G by the upper route. |
+| Function              | Intended route                                     |
+| --------------------- | -------------------------------------------------- |
+| `near_risky()`      | Reach g by the cliff route.                        |
+| `near_safe()`       | Reach g by the upper route.                        |
+| `far_risky()`       | Reach G by the cliff route.                        |
+| `far_safe()`        | Reach G by the upper route.                        |
 | `avoid_all_exits()` | Revisit a state before reaching any terminal cell. |
-| `rush_to_exit()` | Enter the cliff directly from S. |
+| `rush_to_exit()`    | Enter the cliff directly from S.                   |
 
 Use **Shaping sandbox** in the walkthrough to try settings. **Experiments > Planning and shaping** shows the results of the settings you submitted to your program. Routes follow intended actions and end at a terminal cell or the first repeated state. For discussion, pick two settings and explain what changed.
 
@@ -89,13 +89,13 @@ Row 3     . X X X X . .
 Row 4     . . . . . . .
 ```
 
-| Part | What to implement |
-| --- | --- |
-| Spaces | Use `Discrete(35)` for observations and `Discrete(4)` for actions. State ID is `row * 7 + column`. Action order is 0 Up, 1 Right, 2 Down, 3 Left. |
-| Reset | Follow Gymnasium's seeded-reset contract and return `(14, {})`. Repeating a seed must reproduce transitions. |
-| Movement | Slip equally often in either perpendicular direction, with total probability `slip`. Walls and boundaries block movement. |
-| Ending and reward | Entering G terminates with +20. Entering X terminates with -25. Every other step costs -1, including a blocked move. |
-| Return and info | Return `(state, reward, terminated, truncated, info)`. The base environment returns `False` for truncation. Record the executed direction in `info["actual_action"]` even if blocked. Use `"goal"`, `"hazard"`, or `None` for `info["outcome"]`. |
+| Part              | What to implement                                                                                                                                                                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spaces            | Use `Discrete(35)` for observations and `Discrete(4)` for actions. State ID is `row * 7 + column`. Action order is 0 Up, 1 Right, 2 Down, 3 Left.                                                                                                        |
+| Reset             | Follow Gymnasium's seeded-reset contract and return `(14, {})`. Repeating a seed must reproduce transitions.                                                                                                                                                 |
+| Movement          | Slip equally often in either perpendicular direction, with total probability `slip`. Walls and boundaries block movement.                                                                                                                                    |
+| Ending and reward | Entering G terminates with +20. Entering X terminates with -25. Every other step costs -1, including a blocked move.                                                                                                                                           |
+| Return and info   | Return `(state, reward, terminated, truncated, info)`. The base environment returns `False` for truncation. Record the executed direction in `info["actual_action"]` even if blocked. Use `"goal"`, `"hazard"`, or `None` for `info["outcome"]`. |
 
 ## 5. Train
 
@@ -115,13 +115,13 @@ The comparison saves six local `.wandb` files without a W&B account. If W&B cann
 
 ## 7. Assessment and submission
 
-| Assessment | Marks |
-| --- | ---: |
-| Shared code. 0.5 each for planning, shaping, environment, agent updates, and the episode loop. | 2.5 |
-| Shared experiment tracking and comparison | 1 |
-| Individual explanation of implementation and results | 1.5 |
-| Individual application to a new case | 2 |
-| **Total** | **7** |
+| Assessment                                                                                     |       Marks |
+| ---------------------------------------------------------------------------------------------- | ----------: |
+| Shared code. 0.5 each for planning, shaping, environment, agent updates, and the episode loop. |         2.5 |
+| Shared experiment tracking and comparison                                                      |           1 |
+| Individual explanation of implementation and results                                           |         1.5 |
+| Individual application to a new case                                                           |           2 |
+| **Total**                                                                                | **7** |
 
 1. Keep your main Python files in **submission/**. In the app, choose **Submit > Enter member details**, then choose one or two students.
 2. Re-run the public checks and complete a full W&B comparison. Choose **Submit > Build ZIP with W&B results**. The app includes the latest complete full report and its six `.wandb` files.
@@ -148,12 +148,12 @@ Evaluate the final greedy policy and a uniform-random policy on the same 10 or m
 
 Put these files in **bonus_submission/** before building your ZIP. The main results and bonus files together can total up to 100 MiB.
 
-| Deliverable | What to include |
-| --- | --- |
-| Python source or notebook | Your training and evaluation code, including how you recorded the attempts. |
-| W&B run file | At least one local `.wandb` file with episode returns, epsilon, and the run configuration. |
-| `training-return.png` | Plot the tracked episode returns and mark the early and late checkpoints. Label the window if you smooth the curve. |
-| `early.mp4` and `late.mp4` | Two greedy attempts using different checkpoints on the same held-out seed. |
+| Deliverable                    | What to include                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Python source or notebook      | Your training and evaluation code, including how you recorded the attempts.                                         |
+| W&B run file                   | At least one local `.wandb` file with episode returns, epsilon, and the run configuration.                        |
+| `training-return.png`        | Plot the tracked episode returns and mark the early and late checkpoints. Label the window if you smooth the curve. |
+| `early.mp4` and `late.mp4` | Two greedy attempts using different checkpoints on the same held-out seed.                                          |
 
 ### Individual discussion: 1.5 marks
 
@@ -165,4 +165,3 @@ Bring your graph, clips, and both evaluation means. Completing training and eval
 4. Interpret a point in your graph or a moment in a clip. Propose one change and a test that would tell you if it helped.
 
 We assess your understanding and evaluation method at any achieved return or landing rate.
-
