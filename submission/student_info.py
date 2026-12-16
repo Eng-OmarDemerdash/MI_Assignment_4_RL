@@ -1,3 +1,1 @@
-"""Set this via Submit in the app or enter one or two name/ID dictionaries."""
-
-MEMBERS = []
+MEMBERS = [{'name': 'Omar Mahmoud Demerdash', 'id': '1220134'}, {'name': 'Seifeldin Mohamed', 'id': '1220325'}]

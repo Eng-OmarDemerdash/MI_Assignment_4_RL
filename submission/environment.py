@@ -50,20 +50,27 @@ class DeliveryEnv(gym.Env[int, int]):
         The info fields describe the executed direction and the outcome.
         """
         # 1) determine actual action (slip)
-        actual_action = int(action)
-
         # get perpendiculars of intended action
         if action == 0 or action == 2:
             perpendicular = (1, 3)
         else:
             perpendicular = (0, 2)
 
-        random_value = self.np_random.random()
+        random_value = self.np_random.random() # generate a random num from 0 to 1
 
-        if random_value < self.slip / 2:
+        # here we choose move that is actual going to be executed
+        # slip is divided equally between two perpendiculars of intended action
+        # depedning on slip we have three ranges:
+        #     perpendicular[0]            perpendicular[1]                        intended action
+        # 0 <------------------> slip/2 <------------------> slip <-----------------------------------------> 1
+        # here i follow order of actions so if perpen = (1,3) first range always chooses 1 (perpedicular[0])
+        # however it flipped this wont make a difference if perpen = (3,1) as both perpen have same probabilites, just change in sequence of movements
+        if random_value < self.slip / 2: # (0 < x < slip/2)
             actual_action = perpendicular[0]
-        elif random_value < self.slip:
+        elif random_value < self.slip:   # (slip/2 < x < slip)
             actual_action = perpendicular[1]
+        else:                            # (x > slip)
+            actual_action = int(action)
 
         # 2) current state to row, column (state = 7 * row + column)
         # COLS is 7 which is number of cols in env
@@ -71,7 +78,7 @@ class DeliveryEnv(gym.Env[int, int]):
         col = self.state % COLS
 
         # 3) find new position
-        # MOVES: contains rewards depending on action (d_row and d_col)
+        # MOVES: contains change in ROW and COL depending on action (d_row and d_col)
         dr, dc = MOVES[actual_action]
         new_row = row + dr
         new_col = col + dc
