@@ -96,7 +96,7 @@ def value_iteration(
     sweeps = 0
     current_values_list = [0 for state in model.states]
     policy = None
-    while True:
+    while (sweeps < max_iterations):
         sweeps += 1
         new_values_list, new_policy, max_delta = value_iteration_sweep(
             model, current_values_list, gamma
@@ -108,8 +108,6 @@ def value_iteration(
 
         # we reached convergence tolerance break
         if max_delta <= tolerance:
-            break
-        if sweeps == max_iterations:
             break
 
     return current_values_list, policy, sweeps

@@ -65,7 +65,7 @@ def far_safe() -> Parameters:
 def avoid_all_exits() -> Parameters:
     """
     Stay in a cycle without entering a terminal cell.
-        Slip (0.8): It barely matters, because the high step reward outweighs everything else.
+        Slip (0.1): It barely matters, because the high step reward outweighs everything else.
         Gamma (0.3): Not 0, because at 0 the +10 goal ties with a normal move and the agent might take it.
         Step reward (10): Staying alive pays more than reaching the goal, so the agent loops forever.
     """
